@@ -19,6 +19,9 @@
       </div>
 
       <div class="top-actions">
+        <button class="icon-btn" id="rankBtn" type="button" aria-label="个人排行榜" title="个人排行榜">
+          🏆
+        </button>
         <button class="pill-btn photo-btn" id="uploadBtn" type="button" title="上传老吴照片替换所有气球">
           <span class="btn-icon">📷</span>
           <span class="btn-label" id="uploadBtnLabel">换老吴照片</span>
@@ -75,7 +78,47 @@
             <button class="primary-btn" id="retryBtn" type="button">再来一针</button>
             <button class="secondary-btn" id="posterBtn" type="button">存战绩海报</button>
           </div>
-          <button class="share-html-btn" id="exportHtmlBtn" type="button">📦 下载单文件网页（含当前老吴头像）</button>
+          <div class="result-sub-actions">
+            <button class="share-html-btn" id="resultRankBtn" type="button">🏆 个人排行榜</button>
+            <button class="share-html-btn" id="exportHtmlBtn" type="button">📦 下载分享版</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 个人排行榜弹窗 -->
+      <div class="result-modal" id="rankModal" hidden>
+        <div class="rank-card">
+          <div class="rank-header">
+            <div class="rank-title">🏆 个人排行榜</div>
+            <button class="rank-close-btn" id="rankCloseBtn" type="button" aria-label="关闭">✕</button>
+          </div>
+
+          <div class="rank-player-bar">
+            <span class="rank-player-label">当前玩家</span>
+            <input type="text" id="playerNameInput" class="rank-name-input" maxlength="10" placeholder="输入昵称" />
+          </div>
+
+          <div class="rank-summary" id="rankSummary">
+            <div class="rank-sum-item">
+              <span class="rank-sum-val" id="sumGames">0</span>
+              <span class="rank-sum-lbl">总局数</span>
+            </div>
+            <div class="rank-sum-item">
+              <span class="rank-sum-val" id="sumTotal">0</span>
+              <span class="rank-sum-lbl">累计扎老吴</span>
+            </div>
+            <div class="rank-sum-item">
+              <span class="rank-sum-val" id="sumBestAngle">--</span>
+              <span class="rank-sum-lbl">最准角度</span>
+            </div>
+          </div>
+
+          <div class="rank-list" id="rankList"></div>
+
+          <div class="rank-footer">
+            <button class="rank-clear-btn" id="rankClearBtn" type="button">清空记录</button>
+            <button class="primary-btn rank-ok-btn" id="rankOkBtn" type="button">继续扎老吴</button>
+          </div>
         </div>
       </div>
     </main>
