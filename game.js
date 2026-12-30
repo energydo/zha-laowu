@@ -1378,28 +1378,32 @@
       }
 
       const photoJson = JSON.stringify(customPhotoDataUrl || '');
+      const scriptTagRe = new RegExp('<scr' + 'ipt[\\s\\S]*?</scr' + 'ipt>', 'gi');
       const bodyHtml = document.body.innerHTML
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(scriptTagRe, '')
         .trim();
 
-      const fullHtml = `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>解压挑战 · 无限扎老吴</title>
-  <style data-bundled="true">
-${cssText}
-  </style>
-</head>
-<body>
-${bodyHtml}
-  <script>window.__EMBEDDED_LAOWU_PHOTO__ = ${photoJson};</script>
-  <script data-bundled="true">
-${jsText}
-  </script>
-</body>
-</html>`;
+      const closeScript = '<' + '/script>';
+      const fullHtml = [
+        '<!DOCTYPE html>',
+        '<html lang="zh-CN">',
+        '<head>',
+        '  <meta charset="UTF-8" />',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />',
+        '  <title>解压挑战 · 无限扎老吴</title>',
+        '  <style data-bundled="true">',
+        cssText,
+        '  </style>',
+        '</head>',
+        '<body>',
+        bodyHtml,
+        `  <script>window.__EMBEDDED_LAOWU_PHOTO__ = ${photoJson};${closeScript}`,
+        '  <script data-bundled="true">',
+        jsText,
+        `  ${closeScript}`,
+        '</body>',
+        '</html>',
+      ].join('\n');
 
       const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
