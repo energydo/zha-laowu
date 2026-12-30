@@ -69,6 +69,9 @@
   const STORAGE_BEST_KEY = 'zha_laowu_best_v1';
   const STORAGE_PHOTO_KEY = 'zha_laowu_photo_v1';
   const STORAGE_SOUND_KEY = 'zha_laowu_sound_v1';
+  const STORAGE_BOARD_KEY = 'zha_laowu_board_v1';
+  const STORAGE_STATS_KEY = 'zha_laowu_stats_v1';
+  const STORAGE_NAME_KEY = 'zha_laowu_player_v1';
 
   // 支持单文件导出时预埋的老吴头像（base64）
   const EMBEDDED_PHOTO_DATA_URL = window.__EMBEDDED_LAOWU_PHOTO__ || '';
@@ -98,6 +101,17 @@
   const retryBtn = document.getElementById('retryBtn');
   const posterBtn = document.getElementById('posterBtn');
   const exportHtmlBtn = document.getElementById('exportHtmlBtn');
+  const rankBtn = document.getElementById('rankBtn');
+  const resultRankBtn = document.getElementById('resultRankBtn');
+  const rankModal = document.getElementById('rankModal');
+  const rankCloseBtn = document.getElementById('rankCloseBtn');
+  const rankOkBtn = document.getElementById('rankOkBtn');
+  const rankClearBtn = document.getElementById('rankClearBtn');
+  const rankListEl = document.getElementById('rankList');
+  const playerNameInput = document.getElementById('playerNameInput');
+  const sumGamesEl = document.getElementById('sumGames');
+  const sumTotalEl = document.getElementById('sumTotal');
+  const sumBestAngleEl = document.getElementById('sumBestAngle');
   const toastEl = document.getElementById('toast');
 
   // ==================== 状态 ====================
@@ -109,6 +123,161 @@
   let score = 0;
   let bestScore = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10) || 0;
   let soundEnabled = localStorage.getItem(STORAGE_SOUND_KEY) !== '0';
+  let playerName = localStorage.getItem(STORAGE_NAME_KEY) || '我';
+  let latestRecordId = null;
+
+  function loadLeaderboard() {
+    try {
+      const raw = localStorage.getItem(STORAGE_BOARD_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLeaderboard(list) {
+    try {
+      localStorage.setItem(STORAGE_BOARD_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STATS_KEY);
+      const obj = raw ? JSON.parse(raw) : null;
+      if (obj && typeof obj === 'object') {
+        return {
+          games: Number(obj.games) || 0,
+          totalPops: Number(obj.totalPops) || 0,
+          bestAngle: typeof obj.bestAngle === 'number' ? obj.bestAngle : null,
+        };
+      }
+    } catch (_) {}
+    return { games: 0, totalPops: 0, bestAngle: null };
+  }
+
+  function saveStats(stats) {
+    try {
+      localStorage.setItem(STORAGE_STATS_KEY, JSON.stringify(stats));
+    } catch (_) {}
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${m}/${day} ${hh}:${mm}`;
+  }
+
+  function recordRoundToLeaderboard(roundScore, absAngle) {
+    const stats = loadStats();
+    stats.games += 1;
+    stats.totalPops += roundScore;
+    if (roundScore > 0 && (stats.bestAngle === null || absAngle < stats.bestAngle)) {
+      stats.bestAngle = Number(absAngle.toFixed(1));
+    }
+    saveStats(stats);
+
+    const list = loadLeaderboard();
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    latestRecordId = id;
+    const tier = getTier(roundScore);
+    list.push({
+      id,
+      name: (playerName || '我').trim() || '我',
+      score: roundScore,
+      angle: Number(absAngle.toFixed(1)),
+      tierName: tier.name,
+      tierBg: tier.badgeBg,
+      time: Date.now(),
+    });
+    list.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.angle !== b.angle) return a.angle - b.angle;
+      return b.time - a.time;
+    });
+    const trimmed = list.slice(0, 20);
+    saveLeaderboard(trimmed);
+    const rankIdx = trimmed.findIndex((item) => item.id === id);
+    return rankIdx >= 0 ? rankIdx + 1 : null;
+  }
+
+  function renderLeaderboard() {
+    const stats = loadStats();
+    const list = loadLeaderboard();
+
+    playerNameInput.value = playerName;
+    sumGamesEl.textContent = String(stats.games);
+    sumTotalEl.textContent = String(stats.totalPops);
+    sumBestAngleEl.textContent = stats.bestAngle !== null ? `${stats.bestAngle.toFixed(1)}°` : '--';
+
+    rankListEl.innerHTML = '';
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'rank-empty';
+      empty.textContent = '还没有战绩记录，快去扎一针老吴吧！🎯';
+      rankListEl.appendChild(empty);
+      return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    list.forEach((item, idx) => {
+      const row = document.createElement('div');
+      const topClass = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+      const latestClass = item.id === latestRecordId ? 'latest' : '';
+      row.className = `rank-row ${topClass} ${latestClass}`.trim();
+
+      const pos = document.createElement('div');
+      pos.className = 'rank-pos';
+      pos.textContent = idx < 3 ? medals[idx] : String(idx + 1);
+
+      const info = document.createElement('div');
+      info.className = 'rank-info';
+
+      const infoTop = document.createElement('div');
+      infoTop.className = 'rank-info-top';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'rank-name';
+      nameEl.textContent = item.name || '我';
+
+      const tagEl = document.createElement('span');
+      tagEl.className = 'rank-tier-tag';
+      tagEl.textContent = item.tierName || getTier(item.score).name;
+      tagEl.style.background = item.tierBg || getTier(item.score).badgeBg;
+
+      infoTop.appendChild(nameEl);
+      infoTop.appendChild(tagEl);
+
+      const meta = document.createElement('div');
+      meta.className = 'rank-meta';
+      meta.textContent = `角度 ${Number(item.angle).toFixed(1)}° · ${formatTime(item.time)}`;
+
+      info.appendChild(infoTop);
+      info.appendChild(meta);
+
+      const scoreEl = document.createElement('div');
+      scoreEl.className = 'rank-score';
+      scoreEl.innerHTML = `${item.score}<small>球</small>`;
+
+      row.appendChild(pos);
+      row.appendChild(info);
+      row.appendChild(scoreEl);
+      rankListEl.appendChild(row);
+    });
+  }
+
+  function openLeaderboard() {
+    renderLeaderboard();
+    rankModal.hidden = false;
+  }
+
+  function closeLeaderboard() {
+    rankModal.hidden = true;
+  }
 
   // 瞄准晃动状态
   let swingTime = 0;
@@ -785,8 +954,9 @@
 
     const tier = getTier(score);
     const absAngle = Math.abs(launchAngleDeg);
+    const rankPos = recordRoundToLeaderboard(score, absAngle);
 
-    resultBadgeEl.textContent = tier.name;
+    resultBadgeEl.textContent = rankPos && rankPos <= 3 ? `${tier.name} · 个人第 ${rankPos} 名!` : tier.name;
     resultBadgeEl.style.background = tier.badgeBg;
     resultScoreEl.textContent = String(score);
     resultScoreEl.style.color = tier.scoreColor;
@@ -1378,31 +1548,31 @@
       }
 
       const photoJson = JSON.stringify(customPhotoDataUrl || '');
-      const scriptTagRe = new RegExp('<scr' + 'ipt[\\s\\S]*?</scr' + 'ipt>', 'gi');
+      const LT = '<';
+      const scriptTagRe = new RegExp(LT + 'scr' + 'ipt[\\s\\S]*?' + LT + '/scr' + 'ipt>', 'gi');
       const bodyHtml = document.body.innerHTML
         .replace(scriptTagRe, '')
         .trim();
 
-      const closeScript = '<' + '/script>';
       const fullHtml = [
-        '<!DOCTYPE html>',
-        '<html lang="zh-CN">',
-        '<head>',
-        '  <meta charset="UTF-8" />',
-        '  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />',
-        '  <title>解压挑战 · 无限扎老吴</title>',
-        '  <style data-bundled="true">',
+        `${LT}!DOCTYPE html>`,
+        `${LT}html lang="zh-CN">`,
+        `${LT}head>`,
+        `  ${LT}meta charset="UTF-8" />`,
+        `  ${LT}meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />`,
+        `  ${LT}title>解压挑战 · 无限扎老吴${LT}/title>`,
+        `  ${LT}style data-bundled="true">`,
         cssText,
-        '  </style>',
-        '</head>',
-        '<body>',
+        `  ${LT}/style>`,
+        `${LT}/head>`,
+        `${LT}body>`,
         bodyHtml,
-        `  <script>window.__EMBEDDED_LAOWU_PHOTO__ = ${photoJson};${closeScript}`,
-        '  <script data-bundled="true">',
+        `  ${LT}script>window.__EMBEDDED_LAOWU_PHOTO__ = ${photoJson};${LT}/script>`,
+        `  ${LT}script data-bundled="true">`,
         jsText,
-        `  ${closeScript}`,
-        '</body>',
-        '</html>',
+        `  ${LT}/script>`,
+        `${LT}/body>`,
+        `${LT}/html>`,
       ].join('\n');
 
       const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
@@ -1429,6 +1599,7 @@
   stageWrap.addEventListener('pointerdown', onStagePointerDown);
 
   window.addEventListener('keydown', (e) => {
+    if (document.activeElement === playerNameInput || !rankModal.hidden) return;
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (phase === 'aim') {
@@ -1442,6 +1613,47 @@
   retryBtn.addEventListener('click', () => resetRound());
   posterBtn.addEventListener('click', () => downloadPoster());
   exportHtmlBtn.addEventListener('click', () => exportStandaloneHtml());
+  rankBtn.addEventListener('click', () => openLeaderboard());
+  resultRankBtn.addEventListener('click', () => openLeaderboard());
+  rankCloseBtn.addEventListener('click', () => closeLeaderboard());
+  rankOkBtn.addEventListener('click', () => closeLeaderboard());
+  rankModal.addEventListener('click', (e) => {
+    if (e.target === rankModal) closeLeaderboard();
+  });
+
+  playerNameInput.addEventListener('input', (e) => {
+    playerName = (e.target.value || '').trim() || '我';
+    try {
+      localStorage.setItem(STORAGE_NAME_KEY, playerName);
+    } catch (_) {}
+  });
+
+  let clearConfirmTimer = null;
+  let clearArmed = false;
+  rankClearBtn.addEventListener('click', () => {
+    if (!clearArmed) {
+      clearArmed = true;
+      rankClearBtn.textContent = '再点确认清空';
+      clearTimeout(clearConfirmTimer);
+      clearConfirmTimer = setTimeout(() => {
+        clearArmed = false;
+        rankClearBtn.textContent = '清空记录';
+      }, 3000);
+      return;
+    }
+    clearArmed = false;
+    rankClearBtn.textContent = '清空记录';
+    try {
+      localStorage.removeItem(STORAGE_BOARD_KEY);
+      localStorage.removeItem(STORAGE_STATS_KEY);
+      localStorage.removeItem(STORAGE_BEST_KEY);
+    } catch (_) {}
+    bestScore = 0;
+    latestRecordId = null;
+    updateHUD();
+    renderLeaderboard();
+    showToast('个人排行榜已清空');
+  });
 
   uploadBtn.addEventListener('click', () => photoInput.click());
   photoInput.addEventListener('change', (e) => {
