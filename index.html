@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>解压挑战 · 无限扎老吴</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="score-cluster">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-meta">
+          <span class="tier-badge" id="tierBadge">樱花粉老吴</span>
+          <span class="best-score" id="bestScore">最高 0 球</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn photo-btn" id="uploadBtn" type="button" title="上传老吴照片替换所有气球">
+          <span class="btn-icon">📷</span>
+          <span class="btn-label" id="uploadBtnLabel">换老吴照片</span>
+        </button>
+        <button class="icon-btn" id="resetPhotoBtn" type="button" title="恢复默认卡通老吴" hidden>
+          ↺
+        </button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="开关音效" title="音效开关">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" hidden />
+    </header>
+
+    <!-- 主游戏画布 -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 瞄准阶段提示胶囊 -->
+      <div class="aim-hud" id="aimHud">
+        <div class="aim-angle" id="aimAngle">0.0°</div>
+        <div class="aim-tip">轻点 / 空格 放针</div>
+      </div>
+
+      <!-- 拖拽照片提示浮层 -->
+      <div class="drop-overlay" id="dropOverlay" hidden>
+        <div class="drop-card">
+          <div class="drop-emoji">🎈</div>
+          <div class="drop-title">松手把老吴变成气球！</div>
+        </div>
+      </div>
+
+      <!-- 结算弹窗 -->
+      <div class="result-modal" id="resultModal" hidden>
+        <div class="result-card">
+          <div class="result-badge" id="resultBadge">扎破老吴</div>
+          <div class="result-score-row">
+            <span class="result-score" id="resultScore">0</span>
+            <span class="result-unit">个老吴</span>
+          </div>
+          <div class="result-stats">
+            <div class="stat-item">
+              <span class="stat-label">放针角度</span>
+              <span class="stat-val" id="resultAngle">0.0°</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-label">历史最高</span>
+              <span class="stat-val" id="resultBest">0 球</span>
+            </div>
+          </div>
+          <p class="result-comment" id="resultComment">瞅准中心黄点，争取一针串到底！</p>
+          <div class="result-actions">
+            <button class="primary-btn" id="retryBtn" type="button">再来一针</button>
+            <button class="secondary-btn" id="posterBtn" type="button">存战绩海报</button>
+          </div>
+          <button class="share-html-btn" id="exportHtmlBtn" type="button">📦 下载单文件网页（含当前老吴头像）</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部提示条 -->
+    <footer class="bottom-bar" id="bottomBar">
+      <div class="bottom-hint" id="bottomHint">
+        瞅准虚线中心黄点，轻点屏幕或按 <kbd>Space</kbd> 放针 · 可拖入老吴照片换肤
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
