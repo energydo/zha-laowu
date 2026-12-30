@@ -464,13 +464,18 @@ body {
   transform: scale(0.96);
 }
 
-.share-html-btn {
+.result-sub-actions {
   margin-top: 10px;
-  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.share-html-btn {
+  flex: 1;
   height: 38px;
   border-radius: 999px;
   border: 1px dashed rgba(232, 62, 111, 0.45);
-  background: rgba(255, 240, 246, 0.8);
+  background: rgba(255, 240, 246, 0.85);
   color: #b92d57;
   font-size: 12.5px;
   font-weight: 700;
@@ -484,6 +489,243 @@ body {
 
 .share-html-btn:active {
   transform: scale(0.97);
+}
+
+/* 个人排行榜弹窗 */
+.rank-card {
+  width: 100%;
+  max-width: 360px;
+  max-height: 82dvh;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  border-radius: 26px;
+  padding: 20px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 24px 56px rgba(68, 28, 78, 0.28);
+  animation: popUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rank-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rank-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: #35213e;
+}
+
+.rank-close-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #f5ebf7;
+  color: #6f5579;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rank-player-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: #faf2f8;
+}
+
+.rank-player-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7c6285;
+  white-space: nowrap;
+}
+
+.rank-name-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(206, 152, 198, 0.4);
+  background: #fff;
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #35213e;
+  outline: none;
+  user-select: text;
+}
+
+.rank-name-input:focus {
+  border-color: #ff5c8a;
+}
+
+.rank-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rank-sum-item {
+  background: linear-gradient(180deg, #fff5f9, #faf1fc);
+  border: 1px solid rgba(255, 160, 192, 0.25);
+  border-radius: 14px;
+  padding: 9px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rank-sum-val {
+  font-size: 18px;
+  font-weight: 900;
+  color: #e83e6f;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-sum-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: #826a8b;
+}
+
+.rank-list {
+  flex: 1;
+  min-height: 140px;
+  max-height: 310px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 2px;
+}
+
+.rank-empty {
+  text-align: center;
+  padding: 36px 12px;
+  font-size: 13px;
+  color: #937d9c;
+  font-weight: 600;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #fbf7fc;
+  border: 1px solid rgba(190, 152, 200, 0.16);
+}
+
+.rank-row.top1 {
+  background: linear-gradient(90deg, #fff7d6, #fff0f6);
+  border-color: rgba(245, 179, 26, 0.45);
+}
+
+.rank-row.top2 {
+  background: linear-gradient(90deg, #f3f5fa, #faf2fb);
+  border-color: rgba(160, 172, 194, 0.4);
+}
+
+.rank-row.top3 {
+  background: linear-gradient(90deg, #fff1e6, #fdf2f8);
+  border-color: rgba(226, 146, 94, 0.4);
+}
+
+.rank-row.latest {
+  box-shadow: 0 0 0 2px rgba(255, 92, 138, 0.38);
+}
+
+.rank-pos {
+  width: 28px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: #7c6588;
+  flex-shrink: 0;
+}
+
+.rank-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rank-info-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rank-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #35213e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-tier-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.rank-meta {
+  font-size: 11px;
+  color: #8b7692;
+  font-weight: 600;
+}
+
+.rank-score {
+  font-size: 20px;
+  font-weight: 900;
+  color: #e83e6f;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.rank-score small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7e6688;
+  margin-left: 2px;
+}
+
+.rank-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rank-clear-btn {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(180, 145, 188, 0.35);
+  background: #f8f2fa;
+  color: #7c6285;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rank-ok-btn {
+  height: 42px;
+  font-size: 14px;
 }
 
 /* Toast */
